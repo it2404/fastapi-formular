@@ -6,21 +6,26 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..models import Answer, Response, Survey
+from ..security import is_admin
 from ..templating import templates
 
 router = APIRouter()
 
 
 @router.get("/")
-def index(request: Request, db: Session = Depends(get_db)):
-    surveys = (
-        db.query(Survey)
-        .filter(Survey.is_active.is_(True))
-        .order_by(Survey.created_at.desc())
-        .all()
-    )
+def index(
+    request: Request,
+    admin: bool = Depends(is_admin),
+    db: Session = Depends(get_db),
+):
+    query = db.query(Survey)
+    if not admin:
+        query = query.filter(Survey.is_active.is_(True))
+    surveys = query.order_by(Survey.created_at.desc()).all()
     return templates.TemplateResponse(
-        request, "index.html", {"surveys": surveys}
+        request,
+        "index.html",
+        {"surveys": surveys, "is_admin": admin},
     )
 
 

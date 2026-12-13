@@ -4,16 +4,24 @@
 <section class="hero">
   <h1>Dotazníky</h1>
   <p>Vyber si dotazník a vyplň ho. Výsledky najdeš v administraci.</p>
+  {% if is_admin %}
+    <p class="meta">Jsi přihlášený jako administrátor &ndash; zobrazují se i skryté dotazníky.</p>
+  {% endif %}
 </section>
 
 {% if surveys %}
   <div class="grid">
     {% for survey in surveys %}
-      <a class="card" href="/s/{{ survey.id }}">
+      <a class="card" href="{% if survey.is_active %}/s/{{ survey.id }}{% else %}/admin/surveys/{{ survey.id }}/results{% endif %}">
         <h2>{{ survey.title }}</h2>
         {% if survey.description %}<p>{{ survey.description }}</p>{% endif %}
         <span class="meta">{{ survey.questions|length }} otázek &middot; {{ survey.created_at.strftime('%d.%m.%Y') }}</span>
-        <span class="btn btn-primary">Vyplnit</span>
+        {% if survey.is_active %}
+          <span class="btn btn-primary">Vyplnit</span>
+        {% else %}
+          <span class="badge badge-off">Skrytý</span>
+          <span class="btn">Výsledky</span>
+        {% endif %}
       </a>
     {% endfor %}
   </div>

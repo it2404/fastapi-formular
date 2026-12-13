@@ -140,3 +140,16 @@ def test_html_form_missing_required(client):
     )
     assert response.status_code == 400
     assert "povinné" in response.text
+
+
+def test_admin_sees_hidden_surveys_on_index(client):
+    payload = {**SURVEY_PAYLOAD, "title": "Skryty dotaznik XYZ"}
+    survey_id = client.post("/api/surveys", json=payload, auth=AUTH).json()["id"]
+    client.post(
+        f"/admin/surveys/{survey_id}/toggle",
+        auth=AUTH,
+        follow_redirects=False,
+    )
+
+    assert "Skryty dotaznik XYZ" not in client.get("/").text
+    assert "Skryty dotaznik XYZ" in client.get("/", auth=AUTH).text
