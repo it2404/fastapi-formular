@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Výsledky: {{ survey.title }}{% endblock %}
+{% block content %}
+<p><a href="/admin">&larr; Zpět na administraci</a></p>
+
+<section class="panel">
+  <h1>Výsledky: {{ survey.title }}</h1>
+  <p class="lead">Celkem odpovědí: <strong>{{ results.total }}</strong></p>
+</section>
+
+{% for item in results['items'] %}
+  <section class="panel">
+    <h2>{{ loop.index }}. {{ item.question.text }}</h2>
+    <p class="meta">
+      {% if item.type == 'single' %}Jedna odpověď
+      {% elif item.type == 'multiple' %}Více odpovědí
+      {% else %}Volný text{% endif %}
+    </p>
+
+    {% if item.counts %}
+      <div class="bars">
+        {% for row in item.counts %}
+          {% set pct = (row.count / item.responses * 100) if item.responses else 0 %}
+          <div class="bar-row">
+            <span class="bar-label">{{ row.option }}</span>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: {{ '%.1f'|format(pct) }}%"></div>
+            </div>
+            <span class="bar-value">{{ row.count }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% elif item.texts %}
+      <ul class="text-answers">
+        {% for row in item.texts %}
+          <li>{% if row.respondent %}<strong>{{ row.respondent }}:</strong> {% endif %}{{ row.value }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="meta">Zatím žádné odpovědi.</p>
+    {% endif %}
+  </section>
+{% endfor %}
+{% endblock %}

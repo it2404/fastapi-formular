@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Administrace{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h1>Administrace</h1>
+  <a class="btn btn-primary" href="/admin/new">Nový dotazník</a>
+</div>
+
+{% if surveys %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Název</th>
+          <th>Otázky</th>
+          <th>Odpovědi</th>
+          <th>Stav</th>
+          <th>Vytvořeno</th>
+          <th class="actions-col">Akce</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for survey in surveys %}
+          <tr>
+            <td><a href="/s/{{ survey.id }}">{{ survey.title }}</a></td>
+            <td>{{ survey.questions|length }}</td>
+            <td>{{ survey.responses|length }}</td>
+            <td>
+              {% if survey.is_active %}
+                <span class="badge badge-on">Aktivní</span>
+              {% else %}
+                <span class="badge badge-off">Skrytý</span>
+              {% endif %}
+            </td>
+            <td>{{ survey.created_at.strftime('%d.%m.%Y') }}</td>
+            <td class="actions">
+              <a class="btn btn-sm" href="/admin/surveys/{{ survey.id }}/results">Výsledky</a>
+              <form method="post" action="/admin/surveys/{{ survey.id }}/toggle" class="inline">
+                <button class="btn btn-sm" type="submit">
+                  {% if survey.is_active %}Skrýt{% else %}Zveřejnit{% endif %}
+                </button>
+              </form>
+              <form method="post" action="/admin/surveys/{{ survey.id }}/delete" class="inline"
+                    onsubmit="return confirm('Opravdu smazat dotazník i se všemi odpověďmi?');">
+                <button class="btn btn-sm btn-danger" type="submit">Smazat</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty">
+    <p>Zatím žádné dotazníky.</p>
+    <a class="btn btn-primary" href="/admin/new">Vytvořit první dotazník</a>
+  </div>
+{% endif %}
+{% endblock %}

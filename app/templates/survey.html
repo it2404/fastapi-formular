@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ survey.title }}{% endblock %}
+{% block content %}
+<article class="panel">
+  <h1>{{ survey.title }}</h1>
+  {% if survey.description %}<p class="lead">{{ survey.description }}</p>{% endif %}
+
+  {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="/s/{{ survey.id }}/submit">
+    <div class="field">
+      <label for="respondent">Jméno (nepovinné)</label>
+      <input type="text" id="respondent" name="respondent" maxlength="100" placeholder="Tvoje jméno">
+    </div>
+
+    {% for q in survey.questions %}
+      <div class="question">
+        <label class="question-label">
+          {{ loop.index }}. {{ q.text }}
+          {% if q.required %}<span class="req" title="Povinné">*</span>{% endif %}
+        </label>
+
+        {% if q.qtype == 'text' %}
+          <textarea name="q_{{ q.id }}" rows="3" {% if q.required %}required{% endif %}></textarea>
+        {% elif q.qtype == 'single' %}
+          <div class="options">
+            {% for opt in q.option_list %}
+              <label class="opt">
+                <input type="radio" name="q_{{ q.id }}" value="{{ opt }}" {% if q.required %}required{% endif %}>
+                <span>{{ opt }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        {% elif q.qtype == 'multiple' %}
+          <div class="options">
+            {% for opt in q.option_list %}
+              <label class="opt">
+                <input type="checkbox" name="q_{{ q.id }}" value="{{ opt }}">
+                <span>{{ opt }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <button type="submit" class="btn btn-primary">Odeslat odpovědi</button>
+  </form>
+</article>
+{% endblock %}

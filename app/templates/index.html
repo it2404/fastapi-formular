@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Dotazníky{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Dotazníky</h1>
+  <p>Vyber si dotazník a vyplň ho. Výsledky najdeš v administraci.</p>
+</section>
+
+{% if surveys %}
+  <div class="grid">
+    {% for survey in surveys %}
+      <a class="card" href="/s/{{ survey.id }}">
+        <h2>{{ survey.title }}</h2>
+        {% if survey.description %}<p>{{ survey.description }}</p>{% endif %}
+        <span class="meta">{{ survey.questions|length }} otázek &middot; {{ survey.created_at.strftime('%d.%m.%Y') }}</span>
+        <span class="btn btn-primary">Vyplnit</span>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty">
+    <p>Zatím tu nejsou žádné aktivní dotazníky.</p>
+    <a class="btn btn-primary" href="/admin/new">Vytvořit dotazník</a>
+  </div>
+{% endif %}
+{% endblock %}

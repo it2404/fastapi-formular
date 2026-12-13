@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Děkujeme{% endblock %}
+{% block content %}
+<article class="panel center">
+  <div class="checkmark">✓</div>
+  <h1>Děkujeme za vyplnění!</h1>
+  <p class="lead">Odpovědi z dotazníku „{{ survey.title }}“ byly uloženy.</p>
+  <a class="btn btn-primary" href="/">Zpět na dotazníky</a>
+</article>
+{% endblock %}

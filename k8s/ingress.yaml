@@ -1,0 +1,28 @@
+# Ingress pro nginx-ingress controller. Pokud používáš jiný controller
+# (Traefik apod.), uprav `ingressClassName` a anotace.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: dotaznik
+  namespace: dotaznik
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "2m"
+    # Pro automatické HTTPS certifikáty přes cert-manager odkomentuj:
+    # cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: dotaznik.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: dotaznik
+                port:
+                  name: http
+  # tls:
+  #   - hosts:
+  #       - dotaznik.example.com
+  #     secretName: dotaznik-tls

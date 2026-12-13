@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Nový dotazník{% endblock %}
+{% block content %}
+<p><a href="/admin">&larr; Zpět na administraci</a></p>
+
+<article class="panel">
+  <h1>Nový dotazník</h1>
+
+  {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="/admin/new" id="survey-form">
+    <div class="field">
+      <label for="title">Název <span class="req">*</span></label>
+      <input type="text" id="title" name="title" maxlength="200" required
+             value="{{ title|default('') }}">
+    </div>
+
+    <div class="field">
+      <label for="description">Popis</label>
+      <textarea id="description" name="description" rows="2">{{ description|default('') }}</textarea>
+    </div>
+
+    <h2 class="section-title">Otázky</h2>
+    <div id="questions"></div>
+
+    <button type="button" class="btn" id="add-question">+ Přidat otázku</button>
+
+    <input type="hidden" name="questions_json" id="questions_json"
+           value="{{ questions_json|default('[]')|forceescape }}">
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Vytvořit dotazník</button>
+      <a class="btn" href="/admin">Zrušit</a>
+    </div>
+  </form>
+</article>
+
+<script src="/static/admin.js" defer></script>
+{% endblock %}
